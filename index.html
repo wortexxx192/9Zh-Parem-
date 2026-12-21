@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Онлайн записи к врачам</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Playfair+Display:wght@600;700&family=Dancing+Script:wght@600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Montserrat',system-ui,sans-serif;background:#eef3f1;color:#1c2b26;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+a{color:inherit}
+
+.app{max-width:520px;margin:0 auto;min-height:100vh;background:#f5f8f7;position:relative;overflow:hidden;box-shadow:0 0 40px rgba(0,0,0,.06)}
+
+/* ---------- Кнопки ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 26px;border-radius:999px;background:#0f7b5f;color:#fff;font-weight:600;font-size:15px;transition:.2s;box-shadow:0 10px 22px -10px rgba(15,123,95,.7)}
+.btn:hover{transform:translateY(-1px);background:#0c6a51}
+.btn:disabled{background:#c9d3cf;box-shadow:none;cursor:not-allowed;transform:none}
+.btn-block{width:100%;margin-top:14px}
+.btn-main{padding:19px 46px;font-size:15px;letter-spacing:1.2px;text-transform:uppercase;position:relative;z-index:2}
+
+/* ---------- Приветствие ---------- */
+.welcome{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:56px 24px 40px;position:relative;overflow:hidden;background:linear-gradient(180deg,#f3fbf8 0%,#e3f4ed 55%,#cfeade 100%)}
+.bg{position:absolute;left:0;right:0;bottom:0;opacity:.7;pointer-events:none}
+.bg svg{width:100%;height:auto;display:block}
+.credit{position:absolute;top:16px;right:20px;font-family:'Dancing Script',cursive;font-size:20px;color:#0f7b5f;z-index:2}
+.flag{width:120px;height:80px;border-radius:16px;overflow:hidden;box-shadow:0 12px 26px -12px rgba(0,0,0,.4);position:relative;z-index:2}
+.flag svg{width:100%;height:100%;display:block}
+.hero{position:relative;z-index:2;text-align:center;margin-top:10px}
+.hero h1{font-family:'Playfair Display',serif;font-size:46px;line-height:1.1;color:#12372b;font-weight:700}
+.hero p{margin-top:16px;font-size:14px;color:#557068;line-height:1.6}
+
+/* ---------- Общие ---------- */
+.top{display:flex;align-items:center;gap:14px;padding:22px 20px 10px}
+.back{width:44px;height:44px;border-radius:50%;background:#fff;border:1px solid #e1e8e5;font-size:18px;display:grid;place-items:center;flex:none;transition:.2s}
+.back:hover{background:#eaf5f0}
+.title{font-family:'Playfair Display',serif;font-size:25px;font-weight:700;line-height:1.2}
+.sub{color:#7b8a85;font-size:13px;margin-top:4px}
+.screen{padding:0 20px 40px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:24px;padding:18px;border:1px solid #eaf0ed;box-shadow:0 8px 24px -16px rgba(0,0,0,.18);width:100%;text-align:left;transition:.2s}
+button.card:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(15,123,95,.35)}
+.row{display:flex;align-items:center;gap:14px}
+.grow{flex:1;min-width:0}
+.meta{font-size:12.5px;color:#7b8a85;margin-top:4px;line-height:1.5}
+.price{font-weight:700;color:#0f7b5f;white-space:nowrap}
+.section-title{font-weight:600;margin:26px 0 12px;font-size:15px}
+.empty{text-align:center;color:#7b8a85;padding:40px 10px;line-height:1.6}
+.list{display:flex;flex-direction:column;gap:14px;margin-top:14px}
+
+/* ---------- Города ---------- */
+.grid-cities{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.city{display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 14px;text-align:center}
+.city-ic{width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,#1aa67f,#0f7b5f);color:#fff;display:grid;place-items:center;font-family:'Playfair Display',serif;font-size:24px;font-weight:700;box-shadow:0 10px 20px -10px rgba(15,123,95,.8)}
+.city b{font-size:15px}
+.city small{color:#7b8a85;font-size:12px}
+
+/* ---------- Поиск ---------- */
+.search input{width:100%;padding:15px 22px;border-radius:999px;border:1px solid #dfe6e3;background:#fff;font-size:14.5px;outline:none;font-family:inherit;transition:.2s}
+.search input:focus{border-color:#0f7b5f;box-shadow:0 0 0 4px rgba(15,123,95,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.chip{padding:9px 16px;border-radius:999px;background:#fff;border:1px solid #e1e8e5;font-size:13px;transition:.2s}
+.chip:hover{border-color:#0f7b5f}
+.chip.on{background:#0f7b5f;color:#fff;border-color:#0f7b5f}
+.filter{margin-top:8px;font-size:13px;background:#e7f4ee;color:#0c5a45;padding:10px 16px;border-radius:999px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.filter .x{font-size:12px;color:#0c5a45;text-decoration:underline}
+
+/* ---------- Больницы / врачи ---------- */
+.hosp-top{display:flex;gap:14px;align-items:center}
+.hosp-ic{width:50px;height:50px;border-radius:16px;background:#e7f4ee;display:grid;place-items:center;font-size:24px;flex:none}
+.hosp-top b{font-size:15px;line-height:1.3}
+.hosp-bottom{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:13px;color:#4f6a62}
+.map{color:#0f7b5f;font-weight:600;font-size:13px;text-decoration:none;background:#e7f4ee;padding:7px 14px;border-radius:999px}
+.map:hover{background:#d6ece3}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:11.5px;background:#f1f5f3;padding:5px 11px;border-radius:999px;color:#41574f}
+.avatar{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px;flex:none;box-shadow:0 8px 16px -8px rgba(0,0,0,.4)}
+.avatar.big{width:72px;height:72px;font-size:22px;background:rgba(255,255,255,.2)!important;border:2px solid rgba(255,255,255,.5)}
+.hours{margin:14px 0 4px;font-size:13px;background:#f5f8f7;padding:10px 14px;border-radius:14px;color:#41574f}
+.doc-head{display:flex;gap:14px;align-items:center}
+
+/* ---------- Услуги ---------- */
+.svc{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.svc b{font-size:14.5px;font-weight:600}
+
+/* ---------- Визитка / запись ---------- */
+.visit{background:linear-gradient(135deg,#14906f,#0a5a46);color:#fff;border:none;padding:22px;box-shadow:0 18px 36px -18px rgba(10,90,70,.8)}
+.visit .meta{color:rgba(255,255,255,.8)}
+.visit-head{display:flex;gap:16px;align-items:center}
+.vname{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;line-height:1.2}
+.vrows{margin-top:16px;border-top:1px solid rgba(255,255,255,.2)}
+.vrow{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.15);font-size:13.5px}
+.vrow span{opacity:.8}
+.vrow b{text-align:right}
+.vrow .price{color:#fff}
+.dates{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+.dates::-webkit-scrollbar{display:none}
+.date{min-width:64px;padding:12px 6px;border-radius:20px;background:#fff;border:1px solid #e1e8e5;display:flex;flex-direction:column;align-items:center;gap:2px;transition:.2s;flex:none}
+.date small{font-size:11px;color:#7b8a85}
+.date b{font-size:18px}
+.date.on{background:#0f7b5f;border-color:#0f7b5f;color:#fff}
+.date.on small{color:#d7f0e6}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{padding:11px 0;border-radius:999px;border:1px solid #dfe6e2;background:#fff;font-size:13.5px;transition:.2s}
+.slot:hover:not(:disabled){border-color:#0f7b5f}
+.slot.on{background:#0f7b5f;color:#fff;border-color:#0f7b5f}
+.slot:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+
+/* ---------- Контакты ---------- */
+.contacts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.contact{background:#fff;border-radius:24px;padding:18px 14px;border:1px solid #eaf0ed;box-shadow:0 8px 24px -16px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.contact svg{width:48px;height:48px;margin-bottom:4px}
+.contact b{font-size:14px}
+.contact span{font-size:13px;color:#41574f;letter-spacing:.3px}
+.ok{margin-top:16px;background:#e7f4ee;color:#0c5a45;padding:16px;border-radius:20px;text-align:center;font-weight:600;font-size:14px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+
+<script>
+/* ================= ДАННЫЕ ================= */
+
+// Графики приёма
+const SH = {
+  A:[['06:00','11:00'],['13:00','18:00']],
+  B:[['09:00','21:00']],
+  C:[['07:00','14:00']],
+  D:[['10:00','19:00']],
+  E:[['08:00','12:00'],['15:00','20:00']]
+};
+const D = (name,spec,exp,rating,sh,phone) => ({name,spec,exp,rating,shift:SH[sh],phone});
+
+// Профессии и услуги (цены — примерные рыночные, в сомони)
+const SPECS = {
+  stomatolog:{title:'Стоматолог',icon:'🦷',services:[
+    ['Консультация и осмотр',50,30],['Лечение кариеса',120,60],['Пломба (светополимер)',150,45],
+    ['Удаление зуба',120,40],['Профессиональная чистка',200,60],['Отбеливание зубов',800,90]]},
+  okulist:{title:'Окулист',icon:'👁',services:[
+    ['Консультация окулиста',60,30],['Проверка зрения',40,20],['Подбор очков',100,30],
+    ['Измерение внутриглазного давления',50,20],['Осмотр глазного дна',80,30]]},
+  terapevt:{title:'Терапевт',icon:'🩺',services:[
+    ['Консультация терапевта',50,30],['ЭКГ',70,20],['Осмотр и назначение лечения',60,30],['Прививка',100,15]]},
+  pediatr:{title:'Педиатр',icon:'👶',services:[
+    ['Консультация педиатра',60,30],['Осмотр ребёнка',50,20],['Прививка',80,15],['Вызов педиатра на дом',150,40]]},
+  kardiolog:{title:'Кардиолог',icon:'❤️',services:[
+    ['Консультация кардиолога',80,40],['ЭКГ',70,20],['Холтер (суточное мониторирование)',300,30],['УЗИ сердца',250,40]]},
+  nevrolog:{title:'Невролог',icon:'🧠',services:[
+    ['Консультация невролога',70,40],['Массаж шейно-воротниковой зоны',120,40],['Электрофорез',90,30]]},
+  ginekolog:{title:'Гинеколог',icon:'🌸',services:[
+    ['Консультация гинеколога',70,30],['УЗИ органов малого таза',150,30],['Мазок на флору',60,20]]},
+  lor:{title:'ЛОР',icon:'👂',services:[
+    ['Консультация ЛОР-врача',60,30],['Промывание носовых пазух',100,30],['Удаление серной пробки',80,20]]},
+  dermatolog:{title:'Дерматолог',icon:'✨',services:[
+    ['Консультация дерматолога',70,30],['Удаление бородавки',120,30],['Чистка лица',150,60]]},
+  hirurg:{title:'Хирург',icon:'⚕️',services:[
+    ['Консультация хирурга',60,30],['Перевязка',50,20],['Удаление родинки',150,30]]}
+};
+
+const CITIES = [
+  {id:'dushanbe',name:'Душанбе'},
+  {id:'khujand',name:'Худжанд'},
+  {id:'hisor',name:'Гиссар'},
+  {id:'tursunzoda',name:'Турсунзаде'}
+];
+
+/*  ВАЖНО: названия больниц — примерные. Замените на настоящие из Google Maps.
+    address — впишите адрес из Google Maps (сейчас пусто, на сайте покажется подсказка).
+    dist — примерное расстояние (км), для сортировки "какая ближе". */
+const HOSPITALS = {
+  dushanbe:[
+    {id:'d1',name:'Городская больница №1',address:'',dist:1.4,doctors:[
+      D('Фарход Назаров','stomatolog',12,4.9,'A','+992 90 111 22 33'),
+      D('Манижа Рахимова','okulist',9,4.8,'C','+992 91 222 33 44'),
+      D('Шохрух Кодиров','terapevt',15,4.7,'E','+992 92 333 44 55')]},
+    {id:'d2',name:'Центр семейной медицины «Сихат»',address:'',dist:3.6,doctors:[
+      D('Дилбар Саидова','pediatr',10,4.9,'B','+992 93 444 55 66'),
+      D('Джамшед Шарипов','kardiolog',14,4.8,'A','+992 94 555 66 77'),
+      D('Нигина Холова','ginekolog',7,4.6,'D','+992 95 666 77 88')]}
+  ],
+  khujand:[
+    {id:'k1',name:'Городская больница №2',address:'',dist:1.1,doctors:[
+      D('Сухроб Розиков','stomatolog',8,4.7,'D','+992 90 700 10 20'),
+      D('Зарина Усмонова','okulist',11,4.9,'A','+992 91 710 20 30'),
+      D('Парвиз Мирзоев','lor',6,4.5,'B','+992 92 720 30 40')]},
+    {id:'k2',name:'Областная детская клиника',address:'',dist:2.9,doctors:[
+      D('Гулнора Абдуллоева','pediatr',13,4.9,'E','+992 93 730 40 50'),
+      D('Фируз Махмадов','hirurg',18,4.8,'C','+992 94 740 50 60'),
+      D('Озода Саторова','dermatolog',5,4.6,'D','+992 95 750 60 70')]}
+  ],
+  hisor:[
+    {id:'h1',name:'Районная больница Гиссар',address:'',dist:0.8,doctors:[
+      D('Камол Сафаров','terapevt',20,4.7,'A','+992 90 760 70 80'),
+      D('Лола Нематова','stomatolog',4,4.6,'B','+992 91 770 80 90'),
+      D('Бахтиёр Азизов','nevrolog',9,4.7,'C','+992 92 780 90 10')]},
+    {id:'h2',name:'Центральная поликлиника Гиссара',address:'',dist:2.4,doctors:[
+      D('Мадина Юсупова','ginekolog',10,4.8,'D','+992 93 790 10 21'),
+      D('Рустам Холов','okulist',7,4.5,'E','+992 94 800 21 31'),
+      D('Саодат Шодиева','lor',12,4.8,'A','+992 95 810 31 41')]}
+  ],
+  tursunzoda:[
+    {id:'t1',name:'Районная больница Турсунзаде',address:'',dist:1.9,doctors:[
+      D('Ибрагим Давлатов','hirurg',15,4.7,'A','+992 90 820 41 51'),
+      D('Шахноза Каримова','pediatr',6,4.6,'B','+992 91 830 51 61'),
+      D('Далер Ашуров','terapevt',11,4.5,'D','+992 92 840 61 71')]},
+    {id:'t2',name:'Медицинский центр «Нур»',address:'',dist:4.2,doctors:[
+      D('Фотима Бобоева','dermatolog',8,4.8,'C','+992 93 850 71 81'),
+      D('Умед Рахмонов','kardiolog',16,4.9,'E','+992 94 860 81 91'),
+      D('Ситора Назарова','stomatolog',5,4.7,'B','+992 95 870 91 11')]}
+  ]
+};
+// присваиваем врачам id
+Object.values(HOSPITALS).flat().forEach(h => h.doctors.forEach((d,i) => d.id = h.id + '-' + i));
+
+/* ================= СОСТОЯНИЕ ================= */
+const S = {screen:'welcome', stack:[], city:null, spec:'', hospital:null, doctor:null, service:null, dateIdx:0, time:null, booked:false};
+const $ = s => document.querySelector(s);
+const app = $('#app');
+
+/* ================= ПОМОЩНИКИ ================= */
+const COLORS = ['#0f7b5f','#2a6f97','#8e5a9b','#c46a2b','#3c8d5a','#4a5fb0'];
+const colorOf = n => COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0) % COLORS.length];
+const initials = n => n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const hoursText = d => d.shift.map(([a,b]) => a + ' – ' + b).join('  ·  ');
+const mapUrl = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+const findHospital = id => Object.values(HOSPITALS).flat().find(h => h.id === id);
+const findDoctor = id => S.hospital.doctors.find(d => d.id === id);
+const city = () => CITIES.find(c => c.id === S.city);
+
+function hospitalsFor(){
+  return HOSPITALS[S.city]
+    .map(h => ({...h, docs: h.doctors.filter(d => !S.spec || d.spec === S.spec)}))
+    .filter(h => h.docs.length)
+    .sort((a,b) => a.dist - b.dist);
+}
+
+function dates(){
+  const names = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+  const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+  const arr = [];
+  for(let i=0;i<7;i++){
+    const d = new Date(); d.setDate(d.getDate()+i);
+    arr.push({i, wd:names[d.getDay()], day:d.getDate(), m:months[d.getMonth()], full:d.getDate()+' '+months[d.getMonth()]});
+  }
+  return arr;
+}
+
+function timeSlots(doc){
+  const out = [];
+  const now = new Date();
+  const isToday = S.dateIdx === 0;
+  const nowMin = now.getHours()*60 + now.getMinutes();
+  doc.shift.forEach(([a,b]) => {
+    const [h1,m1] = a.split(':').map(Number);
+    const [h2,m2] = b.split(':').map(Number);
+    for(let t = h1*60+m1; t + 30 <= h2*60+m2; t += 30){
+      const label = String(Math.floor(t/60)).padStart(2,'0') + ':' + String(t%60).padStart(2,'0');
+      const past = isToday && t <= nowMin;
+      const busy = (out.length*7 + S.dateIdx*5 + doc.name.length) % 5 === 0; // «занятые» слоты
+      out.push({label, disabled: past || busy});
+    }
+  });
+  return out;
+}
+
+/* ================= SVG ================= */
+function flagSVG(){
+  const star = (cx,cy,r) => {
+    const p = [];
+    for(let i=0;i<10;i++){
+      const a = -Math.PI/2 + i*Math.PI/5;
+      const rr = i%2 ? r*0.45 : r;
+      p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1));
+    }
+    return `<polygon points="${p.join(' ')}" fill="#F2B705"/>`;
+  };
+  const stars = [[300,300],[335,255],[385,228],[450,220],[515,228],[565,255],[600,300]].map(([x,y])=>star(x,y,13)).join('');
+  return `<svg viewBox="0 0 900 600" preserveAspectRatio="none">
+    <rect width="900" height="200" fill="#CC0000"/>
+    <rect y="200" width="900" height="200" fill="#FFFFFF"/>
+    <rect y="400" width="900" height="200" fill="#006600"/>
+    ${stars}
+    <path d="M385 345 L385 300 L405 318 L420 288 L450 310 L480 288 L495 318 L515 300 L515 345 Z" fill="#F2B705"/>
+  </svg>`;
+}
+
+function hospitalSVG(){
+  let win = '';
+  for(let r=0;r<3;r++) for(let c=0;c<9;c++){
+    const x = 90 + c*65, y = 250 + r*55;
+    if(c===4 && r===2) continue;
+    win += `<rect x="${x}" y="${y}" width="38" height="32" rx="7" fill="#b9e0cf"/>`;
+  }
+  return `<svg viewBox="0 0 800 460" preserveAspectRatio="xMidYMax meet">
+    <circle cx="50" cy="330" r="46" fill="#bfe6d4"/>
+    <circle cx="750" cy="330" r="46" fill="#bfe6d4"/>
+    <rect x="40" y="260" width="720" height="200" rx="16" fill="#e6f5ee"/>
+    <rect x="290" y="120" width="220" height="340" rx="16" fill="#d6efe3"/>
+    <rect x="385" y="48" width="30" height="86" rx="6" fill="#CC0000"/>
+    <rect x="357" y="76" width="86" height="30" rx="6" fill="#CC0000"/>
+    <rect x="330" y="180" width="140" height="18" rx="6" fill="#c3e6d7"/>
+    ${win}
+    <rect x="365" y="372" width="70" height="88" rx="12" fill="#9fd6bd"/>
+  </svg>`;
+}
+
+const WA = `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#25D366"/><path fill="#fff" d="M24 9.5c-8 0-14.5 6.4-14.5 14.3 0 2.5.7 4.9 1.9 7L9.5 38.5l7.9-2c2 1.1 4.3 1.7 6.6 1.7 8 0 14.5-6.4 14.5-14.3S32 9.5 24 9.5zm0 26.1c-2.1 0-4.2-.6-6-1.6l-.4-.2-4.7 1.2 1.3-4.5-.3-.5c-1.2-1.8-1.8-3.9-1.8-6.1 0-6.3 5.2-11.5 11.6-11.5S35.6 17.9 35.6 24.2 30.4 35.6 24 35.6z"/><path fill="#25D366" d="M31.2 27.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.8.5-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></svg>`;
+
+const TG = `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="#2AABEE"/><path fill="#fff" d="M10.8 23.4l21.6-8.3c1-.4 2 .2 1.6 1.8l-3.7 17.3c-.3 1.2-1 1.5-2.1.9l-5.7-4.2-2.7 2.6c-.3.3-.6.6-1.2.6l.4-5.8 10.6-9.6c.5-.4-.1-.7-.7-.3l-13.1 8.2-5.6-1.8c-1.2-.4-1.2-1.2.2-1.8z"/></svg>`;
+
+/* ================= НАВИГАЦИЯ ================= */
+function go(sc){ S.stack.push(S.screen); S.screen = sc; render(); window.scrollTo(0,0); }
+function back(){ S.screen = S.stack.pop() || 'welcome'; render(); window.scrollTo(0,0); }
+
+function pickCity(id){ S.city = id; S.spec = ''; go('hospitals'); }
+function pickSpec(k){
+  S.spec = S.spec === k ? '' : k;
+  const q = $('#specInput') ? $('#specInput').value : '';
+  render();
+  if($('#specInput')){ $('#specInput').value = q; filterSpecs(q); }
+}
+function filterSpecs(q){ const el = $('#specChips'); if(el) el.innerHTML = specChips(q); }
+function pickHospital(id){ S.hospital = findHospital(id); S.doctor = null; go('doctors'); }
+function pickDoctor(id){ S.doctor = findDoctor(id); go('services'); }
+function pickService(i){ S.service = i; S.dateIdx = 0; S.time = null; S.booked = false; go('visit'); }
+function pickDate(i){ S.dateIdx = i; S.time = null; S.booked = false; render(); }
+function pickTime(t){ S.time = t; S.booked = false; render(); }
+function confirmBooking(){ S.booked = true; render(); }
+
+/* ================= ВИДЫ ================= */
+function header(title, sub){
+  return `<div class="top"><button class="back" onclick="back()">←</button>
+    <div class="grow"><div class="title">${title}</div>${sub?`<div class="sub">${sub}</div>`:''}</div></div>`;
+}
+
+function specChips(q){
+  const ql = (q||'').trim().toLowerCase();
+  const html = Object.entries(SPECS)
+    .filter(([k,v]) => v.title.toLowerCase().includes(ql))
+    .map(([k,v]) => `<button class="chip ${S.spec===k?'on':''}" onclick="pickSpec('${k}')">${v.icon} ${v.title}</button>`)
+    .join('');
+  return html || '<span class="meta">Такой профессии пока нет</span>';
+}
+
+function vWelcome(){
+  return `<section class="welcome">
+    <div class="bg">${hospitalSVG()}</div>
+    <div class="credit">сделал: Малазода Парем 9Ж</div>
+    <div class="flag">${flagSVG()}</div>
+    <div class="hero">
+      <h1>Онлайн записи<br>к врачам</h1>
+      <p>Выберите город, больницу и врача —<br>запись займёт пару минут</p>
+    </div>
+    <button class="btn btn-main" onclick="go('cities')">Нажми, чтобы начать</button>
+  </section>`;
+}
+
+function vCities(){
+  return `${header('Выберите город','Где вам нужен врач?')}
+  <div class="screen"><div class="grid-cities">
+    ${CITIES.map(c => `
+      <button class="card city" onclick="pickCity('${c.id}')">
+        <span class="city-ic">${c.name[0]}</span>
+        <b>${c.name}</b>
+        <small>Больниц: ${HOSPITALS[c.id].length}</small>
+      </button>`).join('')}
+  </div></div>`;
+}
+
+function hospitalCard(h){
+  const tags = [...new Set(h.docs.map(d => d.spec))].map(s => `<span>${SPECS[s].icon} ${SPECS[s].title}</span>`).join('');
+  return `<div class="card">
+    <div class="hosp-top">
+      <div class="hosp-ic">🏥</div>
+      <div class="grow"><b>${h.name}</b>
+        <div class="meta">${h.address || 'Адрес — откройте на карте'}</div></div>
+    </div>
+    <div class="hosp-bottom">
+      <span>📍 ${h.dist} км от центра</span>
+      <a class="map" href="${mapUrl(h.name + ' ' + city().name)}" target="_blank" rel="noopener">Google Maps ↗</a>
+    </div>
+    <div class="tags">${tags}</div>
+    <button class="btn btn-block" onclick="pickHospital('${h.id}')">Выбрать больницу</button>
+  </div>`;
+}
+
+function vHospitals(){
+  const hs = hospitalsFor();
+  return `${header(city().name, 'Выберите больницу, которая вам ближе')}
+  <div class="screen">
+    <div class="search"><input id="specInput" placeholder="Поиск по профессии: стоматолог, окулист…" oninput="filterSpecs(this.value)"></div>
+    <div id="specChips" class="chips">${specChips('')}</div>
+    ${S.spec ? `<div class="filter"><span>Ищем врача: <b>${SPECS[S.spec].title}</b></span>
+      <button class="x" onclick="pickSpec('${S.spec}')">сбросить</button></div>` : ''}
+    <div class="list">
+      ${hs.length ? hs.map(hospitalCard).join('')
+        : `<div class="empty">В этом городе пока нет такого врача 😔<br>Попробуйте другую профессию</div>`}
+    </div>
+  </div>`;
+}
+
+function doctorCard(d){
+  return `<div class="card">
+    <div class="doc-head">
+      <div class="avatar" style="background:${colorOf(d.name)}">${initials(d.name)}</div>
+      <div class="grow"><b>${d.name}</b>
+        <div class="meta">${SPECS[d.spec].icon} ${SPECS[d.spec].title} · стаж ${d.exp} лет · ★ ${d.rating}</div></div>
+    </div>
+    <div class="hours">🕒 Приём: ${hoursText(d)}</div>
+    <button class="btn btn-block" onclick="pickDoctor('${d.id}')">Услуги и запись</button>
+  </div>`;
+}
+
+function vDoctors(){
+  const docs = S.hospital.doctors.filter(d => !S.spec || d.spec === S.spec);
+  return `${header(S.hospital.name, S.spec ? 'Врачи: ' + SPECS[S.spec].title : 'Выберите врача')}
+  <div class="screen"><div class="list">${docs.map(doctorCard).join('')}</div></div>`;
+}
+
+function vServices(){
+  const d = S.doctor, sp = SPECS[d.spec];
+  return `${header('Услуги и цены', S.hospital.name)}
+  <div class="screen">
+    <div class="card">
+      <div class="doc-head">
+        <div class="avatar" style="background:${colorOf(d.name)}">${initials(d.name)}</div>
+        <div class="grow"><b>${d.name}</b><div class="meta">${sp.icon} ${sp.title} · ★ ${d.rating}</div></div>
+      </div>
+      <div class="hours">🕒 Приём: ${hoursText(d)}</div>
+    </div>
+    <div class="section-title">Выберите услугу</div>
+    <div class="list" style="margin-top:0">
+      ${sp.services.map((s,i) => `
+        <button class="card svc" onclick="pickService(${i})">
+          <div class="grow"><b>${s[0]}</b><div class="meta">⏱ ${s[2]} мин</div></div>
+          <div class="price">${s[1]} сомон</div>
+        </button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function vVisit(){
+  const d = S.doctor, sp = SPECS[d.spec], s = sp.services[S.service];
+  const ds = dates(), slots = timeSlots(d);
+  return `${header('Запись', d.name)}
+  <div class="screen">
+    <div class="card visit">
+      <div class="visit-head">
+        <div class="avatar big">${initials(d.name)}</div>
+        <div class="grow"><div class="vname">${d.name}</div><div class="meta">${sp.icon} ${sp.title} · ${S.hospital.name}</div></div>
+      </div>
+      <div class="vrows">
+        <div class="vrow"><span>Стаж</span><b>${d.exp} лет</b></div>
+        <div class="vrow"><span>Рейтинг</span><b>★ ${d.rating}</b></div>
+        <div class="vrow"><span>Часы приёма</span><b>${hoursText(d)}</b></div>
+        <div class="vrow"><span>Услуга</span><b>${s[0]}</b></div>
+        <div class="vrow"><span>Стоимость</span><b class="price">${s[1]} сомон</b></div>
+      </div>
+    </div>
+
+    <div class="section-title">Выберите дату</div>
+    <div class="dates">
+      ${ds.map(x => `<button class="date ${S.dateIdx===x.i?'on':''}" onclick="pickDate(${x.i})">
+        <small>${x.wd}</small><b>${x.day}</b><small>${x.m}</small></button>`).join('')}
+    </div>
+
+    <div class="section-title">Свободное время</div>
+    <div class="slots">
+      ${slots.map(t => `<button class="slot ${S.time===t.label?'on':''}" ${t.disabled?'disabled':''}
+        onclick="pickTime('${t.label}')">${t.label}</button>`).join('')}
+    </div>
+
+    <div class="section-title">Связаться с врачом</div>
+    <div class="contacts">
+      <div class="contact">${WA}<b>WhatsApp</b><span>${d.phone}</span></div>
+      <div class="contact">${TG}<b>Telegram</b><span>${d.phone}</span></div>
+    </div>
+
+    ${S.booked
+      ? `<div class="ok">✅ Вы записаны: ${ds[S.dateIdx].full}, в ${S.time}<br>Ждём вас!</div>`
+      : `<button class="btn btn-block" ${S.time ? '' : 'disabled'} onclick="confirmBooking()">Подтвердить запись</button>`}
+  </div>`;
+}
+
+const views = {welcome:vWelcome, cities:vCities, hospitals:vHospitals, doctors:vDoctors, services:vServices, visit:vVisit};
+function render(){ app.innerHTML = views[S.screen](); }
+
+render();
+</script>
+</body>
+</html>
